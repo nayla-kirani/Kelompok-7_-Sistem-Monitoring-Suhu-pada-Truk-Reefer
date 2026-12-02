@@ -48,8 +48,8 @@
 // ============================================================================
 //  KONFIGURASI JARINGAN
 // ============================================================================
-const char* ssid          = "NAMA_WIFI_ANDA";   // <-- ganti
-const char* password      = "PASSWORD_WIFI";    // <-- ganti
+const char* ssid          = "asa";   
+const char* password      = "Password";    //
 const char* mqttServer    = "broker.hivemq.com";
 const int   mqttPort      = 1883;
 const char* topicData     = "unsoed/tk245004/coolerbox/data";
