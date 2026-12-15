@@ -82,8 +82,6 @@ func validateShipmentFields(driver, item string, weight float64) error {
 	return nil
 }
 
-// POST /api/shipments
-// Body hanya membutuhkan box_uid dan driver_distributor_name.
 func (h *Hub) createShipment(c fiber.Ctx) error {
 	var req CreateShipmentReq
 
@@ -113,7 +111,7 @@ func (h *Hub) createShipment(c fiber.Ctx) error {
 	err = h.db.Transaction(func(tx *gorm.DB) error {
 		var box Box
 
-		// Kunci baris box agar tidak dipakai dua transaksi bersamaan.
+		// Kunci baris box untuk mencegah race condition.
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
 			First(&box, "uid = ?", req.BoxUID).Error; err != nil {
 			return err
@@ -185,7 +183,6 @@ func (h *Hub) createShipment(c fiber.Ctx) error {
 	})
 }
 
-// GET /api/shipments/:id
 func (h *Hub) getShipment(c fiber.Ctx) error {
 	id := strings.TrimSpace(c.Params("id"))
 
@@ -205,8 +202,6 @@ func (h *Hub) getShipment(c fiber.Ctx) error {
 	})
 }
 
-// PUT /api/shipments/:id
-// Pengeditan transaksi tetap dibatasi satu kali.
 func (h *Hub) updateShipment(c fiber.Ctx) error {
 	id := strings.TrimSpace(c.Params("id"))
 
@@ -278,7 +273,6 @@ func (h *Hub) updateShipment(c fiber.Ctx) error {
 	})
 }
 
-// GET /api/shipments/latest
 func (h *Hub) getLatestShipment(c fiber.Ctx) error {
 	var shipment Shipment
 
@@ -302,8 +296,6 @@ func (h *Hub) getLatestShipment(c fiber.Ctx) error {
 	})
 }
 
-// GET /api/shipments
-// Mengambil seluruh riwayat transaksi pengiriman.
 func (h *Hub) listShipments(c fiber.Ctx) error {
 	var shipments []Shipment
 

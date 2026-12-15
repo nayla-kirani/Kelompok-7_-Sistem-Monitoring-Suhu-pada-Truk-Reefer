@@ -28,7 +28,6 @@ func main() {
 		log.Fatal("gagal konek MySQL: ", err)
 	}
 
-	// Migrasi tabel database.
 	if err := db.AutoMigrate(
 		&DeviceState{},
 		&Reading{},

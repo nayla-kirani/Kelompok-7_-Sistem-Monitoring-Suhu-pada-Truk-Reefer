@@ -19,7 +19,6 @@ type Hub struct {
 	mu  sync.Mutex
 }
 
-// Struktur telemetry mengikuti JSON dari firmware ESP32.
 type Telemetry struct {
 	Temperature *float64 `json:"temp"`
 	Humidity    *float64 `json:"hum"`
@@ -34,12 +33,10 @@ type Telemetry struct {
 	SafeMax  *float64 `json:"safe_max"`
 	WarnMax  *float64 `json:"warn_max"`
 
-	// Kipas A (pendingin es): "ON" / "OFF".
-	FanCool string `json:"fan_cool"`
-	// Kipas B (penjaga suhu / stabilisasi): kecepatan dalam persen (0..100),
-	// dihitung ESP32 dari duty PWM, sama dengan yang tampil di Serial Monitor.
-	FanStab     int `json:"fan_stab"`
-	FanStabDuty int `json:"fan_stab_duty"`
+	// Kipas A (pendingin es) & Kipas B (stabilisasi suhu, 0-100%).
+	FanCool     string `json:"fan_cool"`
+	FanStab     int    `json:"fan_stab"`
+	FanStabDuty int    `json:"fan_stab_duty"`
 
 	Mode      string  `json:"mode"`
 	PID       string  `json:"pid"`
@@ -86,14 +83,12 @@ func clean(s string, allowed ...string) string {
 	return allowed[0]
 }
 
-// Nilai awal zona suhu, sama dengan AMAN_MIN, AMAN_MAX, dan WARN_MAX di firmware.
-// Setelah telemetry pertama masuk, nilai ini diganti dengan yang dikirim ESP32.
+// Batas default sebelum telemetry pertama dari ESP32 masuk.
 func (h *Hub) defaultThresholds() (float64, float64, float64) {
 	return 17.0, 20.0, 23.0
 }
 
-// Status dari ESP32 (GREEN/YELLOW/RED/SENSOR_ERROR) diubah ke istilah dashboard,
-// sehingga dashboard selalu sama dengan LED di perangkat.
+// Samakan status perangkat (GREEN/YELLOW/RED) ke status dashboard.
 func statusFromDevice(s string) string {
 	switch strings.ToUpper(strings.TrimSpace(s)) {
 	case "GREEN":
@@ -106,7 +101,6 @@ func statusFromDevice(s string) string {
 	return ""
 }
 
-// Klasifikasi suhu berdasarkan ambang batas yang tersimpan.
 func classify(
 	prev string,
 	t float64,
@@ -115,7 +109,6 @@ func classify(
 	warnMax float64,
 	hysteresis float64,
 ) string {
-	// Hysteresis untuk mengurangi perubahan status yang terlalu cepat.
 	if hysteresis < 0 {
 		hysteresis = 0
 	}
@@ -154,7 +147,7 @@ func (h *Hub) loadState(id string) (st DeviceState, existed bool) {
 		st.DeviceID = id
 		st.SafeMin, st.SafeMax, st.WarnMax = h.defaultThresholds()
 	} else {
-		// Menangani data lama yang belum memiliki nilai ambang batas.
+		// Isi batas default untuk data lama.
 		defaultMin, defaultMax, defaultWarn := h.defaultThresholds()
 
 		if st.SafeMin == 0 && st.SafeMax == 0 && st.WarnMax == 0 {
@@ -175,8 +168,7 @@ func (h *Hub) onTelemetry(id string, b []byte) {
 		return
 	}
 
-	// Saat sensor error, ESP32 mengirim "temp": null dan status "SENSOR_ERROR".
-	// Data seperti ini tetap diproses agar dashboard tahu sensornya bermasalah.
+	// Tetap proses SENSOR_ERROR agar status bermasalah tampil di dashboard.
 	sensorError := in.Temperature == nil ||
 		strings.EqualFold(strings.TrimSpace(in.Status), "SENSOR_ERROR")
 
@@ -192,13 +184,12 @@ func (h *Hub) onTelemetry(id string, b []byte) {
 
 	now := time.Now().UTC()
 
-	// Saat sensor error, suhu terakhir yang valid dipertahankan (tidak masuk grafik).
+	// Pertahankan suhu terakhir saat sensor error (tidak masuk grafik).
 	t := st.Temperature
 	if in.Temperature != nil {
 		t = *in.Temperature
 	}
 
-	// Zona suhu yang dipakai ESP32 ikut disimpan agar tampilan bar suhu sama.
 	if in.SafeMin != nil && in.SafeMax != nil && in.WarnMax != nil &&
 		*in.SafeMin < *in.SafeMax && *in.SafeMax < *in.WarnMax {
 		st.SafeMin = *in.SafeMin
@@ -206,7 +197,6 @@ func (h *Hub) onTelemetry(id string, b []byte) {
 		st.WarnMax = *in.WarnMax
 	}
 
-	// Status memakai hasil ESP32. Kalau tidak ada, hitung sendiri sebagai cadangan.
 	status := statusFromDevice(in.Status)
 	if status == "" {
 		status = classify(
@@ -224,8 +214,7 @@ func (h *Hub) onTelemetry(id string, b []byte) {
 		mode = "UNKNOWN"
 	}
 
-	// Kipas 1 di dashboard = penjaga suhu = Kipas B (stabilisasi) di ESP32.
-	// ESP32 mengirim kecepatannya dalam persen lewat field "fan_stab".
+	// Kipas 1 = Kipas B ESP32 (fan_stab, 0-100%).
 	fan1Percent := in.FanStab
 	if fan1Percent < 0 {
 		fan1Percent = 0
@@ -239,8 +228,7 @@ func (h *Hub) onTelemetry(id string, b []byte) {
 		f1 = "on"
 	}
 
-	// Kipas 2 di dashboard = pendingin es = Kipas A (pendingin) di ESP32.
-	// Hanya ON/OFF lewat field "fan_cool".
+	// Kipas 2 = Kipas A ESP32 (fan_cool, ON/OFF).
 	fan2Percent := 0
 	f2 := "off"
 	if strings.EqualFold(strings.TrimSpace(in.FanCool), "ON") {
@@ -306,8 +294,6 @@ func (h *Hub) onTelemetry(id string, b []byte) {
 	st.Temperature = t
 	st.SensorError = sensorError
 	st.Muted = strings.EqualFold(strings.TrimSpace(in.Muted), "YES")
-	// Mute/unmute hanya berlaku untuk dua kondisi: Kritis dan sensor error.
-	// Sensor error otomatis berstatus "critical", jadi cukup periksa status.
 	st.Alarm = status == "critical" || sensorError
 	st.Status = status
 	st.Mode = mode

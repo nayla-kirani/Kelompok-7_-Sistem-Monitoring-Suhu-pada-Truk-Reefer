@@ -9,17 +9,11 @@ use Illuminate\Support\Facades\Http;
 
 class DashboardController extends Controller
 {
-    /**
-     * Mengambil ID perangkat reefer dari konfigurasi.
-     */
     private function deviceId(): string
     {
         return config('services.reefer.device_id');
     }
 
-    /**
-     * Meneruskan request dari Laravel ke API Go.
-     */
     private function forward(
         string $method,
         string $path,
@@ -50,9 +44,6 @@ class DashboardController extends Controller
         }
     }
 
-    /**
-     * Halaman utama dashboard.
-     */
     public function index()
     {
         return view('dashboard', [
@@ -60,9 +51,6 @@ class DashboardController extends Controller
         ]);
     }
 
-    /**
-     * Mengambil telemetry terbaru.
-     */
     public function latest(): JsonResponse
     {
         return $this->forward(
@@ -71,9 +59,6 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * Mengambil riwayat telemetry.
-     */
     public function history(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -87,9 +72,6 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * Mengambil daftar event perangkat.
-     */
     public function events(): JsonResponse
     {
         return $this->forward(
@@ -99,9 +81,6 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * Scan UID barang (endpoint lama).
-     */
     public function scan(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -115,9 +94,6 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * Menyimpan data barang (endpoint lama).
-     */
     public function saveItem(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -132,9 +108,6 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * Mengambil seluruh daftar box.
-     */
     public function listBoxes(): JsonResponse
     {
         return $this->forward(
@@ -143,9 +116,6 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * Mendaftarkan beberapa box sekaligus.
-     */
     public function createBoxesBulk(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -162,9 +132,6 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * Mengedit data box yang belum digunakan.
-     */
     public function updateBox(Request $request, string $uid): JsonResponse
     {
         $uid = trim($uid);
@@ -187,9 +154,6 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * Memvalidasi UID box hasil scan barcode.
-     */
     public function validateBox(string $uid): JsonResponse
     {
         $uid = trim($uid);
@@ -207,9 +171,6 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * Membuat transaksi pengiriman baru.
-     */
     public function createShipment(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -224,9 +185,6 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * Mengambil transaksi terakhir.
-     */
     public function latestShipment(): JsonResponse
     {
         return $this->forward(
@@ -235,9 +193,6 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * Mengambil seluruh riwayat transaksi pengiriman.
-     */
     public function listShipments(): JsonResponse
     {
         return $this->forward(
@@ -246,9 +201,6 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * Mengambil detail transaksi berdasarkan ID.
-     */
     public function getShipment(string $id): JsonResponse
     {
         return $this->forward(
@@ -257,9 +209,6 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * Mengedit transaksi.
-     */
     public function updateShipment(
         Request $request,
         string $id
@@ -277,13 +226,9 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * Mengirim perintah kontrol perangkat.
-     */
     public function control(Request $request): JsonResponse
     {
         $data = $request->validate([
-            // COOLER_ON/OFF = pendingin (kipas A dan B); TEMP_RESET = setpoint & kalibrasi ke bawaan; MUTE/UNMUTE = buzzer.
             'command' => 'sometimes|in:COOLER_ON,COOLER_OFF,TEMP_RESET,MUTE,UNMUTE',
             'setpoint' => 'sometimes|numeric|between:17,20',
         ]);

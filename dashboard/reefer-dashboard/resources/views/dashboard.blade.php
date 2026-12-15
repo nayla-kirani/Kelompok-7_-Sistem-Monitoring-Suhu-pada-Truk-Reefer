@@ -60,9 +60,7 @@
         outline-offset: 3px;
     }
 
-    /* =====================================
-       SIDEBAR
-    ===================================== */
+    /* Sidebar */
 
     .sidebar {
         position: fixed;
@@ -208,8 +206,6 @@
         font-size: 12px;
     }
 
-    /* SIDEBAR COLLAPSED DESKTOP */
-
     body.sidebar-collapsed .sidebar {
         width: 78px;
     }
@@ -239,9 +235,7 @@
         font-size: 20px;
     }
 
-    /* =====================================
-       MAIN CONTENT
-    ===================================== */
+    /* Main Content */
 
     .main-content {
         min-height: 100vh;
@@ -265,9 +259,7 @@
         display: none !important;
     }
 
-    /* =====================================
-       LANDING PAGE
-    ===================================== */
+    /* Landing Page */
 
     .landing-page {
         min-height: 100vh;
@@ -467,9 +459,7 @@
         font-size: 11px;
     }
 
-    /* =====================================
-       DASHBOARD LAMA
-    ===================================== */
+    /* Dashboard Monitoring */
 
     .wrap {
         max-width: 1440px;
@@ -604,7 +594,7 @@
         padding: 32px;
         display: flex;
         flex-direction: column;
-        justify-content: center;   /* isi kartu di tengah, tidak menempel ke atas */
+        justify-content: center;
         color: white;
         border: 0;
         border-radius: 22px;
@@ -775,8 +765,6 @@
 
     .fault { color: var(--crit-d); font-weight: 600; }
 
-    /* Indikator persen kipas penjaga suhu */
-    /* Indikator hanya-baca (tidak bisa dipencet) */
     .seg.readonly span {
         display: block;
         padding: 8px 12px;
@@ -824,7 +812,6 @@
 
     .fanpct.is-off strong { color: var(--mute); }
 
-    /* Setpoint suhu */
     .spform {
         display: flex;
         align-items: center;
@@ -847,7 +834,6 @@
 
     .spform .btn { padding: 9px 14px; }
 
-    /* Penanda setpoint pada bar suhu */
     .spmark {
         position: absolute;
         top: -6px;
@@ -1128,9 +1114,7 @@
         display: none;
     }
 
-    /* =====================================
-       RESPONSIVE
-    ===================================== */
+    /* Responsive */
 
     @media (max-width: 1100px) {
         .landing-page { padding: 24px; }
@@ -1424,9 +1408,7 @@
     }
 
 
-      /* ==========================================
-        RIWAYAT TRANSAKSI PENGIRIMAN
-      ========================================== */
+      /* Riwayat Transaksi */
 
       .history-header {
           display: flex;
@@ -1554,7 +1536,7 @@
 
 
 
-<!-- SIDEBAR -->
+<!-- Sidebar -->
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-top">
         <div class="sidebar-brand">
@@ -1599,7 +1581,6 @@
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-<!-- MOBILE TOPBAR -->
 <div class="main-content">
 
     <div class="mobile-topbar">
@@ -1610,9 +1591,7 @@
         <strong>Reefer Monitor</strong>
     </div>
 
-    <!-- =================================
-         HALAMAN PEMBUKA / LANDING PAGE
-    ================================== -->
+    <!-- Landing Page -->
     <section class="page landing-page" id="landingPage">
 
         <div class="landing-top">
@@ -1686,15 +1665,11 @@
 
     </section>
 
-    <!-- =================================
-         DASHBOARD MONITORING LAMA
-         ISI DASHBOARD DIPERTAHANKAN
-    ================================== -->
+    <!-- Dashboard Monitoring -->
     <section class="page dashboard-page" id="dashboardPage" hidden>
 
         <div class="wrap" id="app" data-status="">
 
-            <!-- HEADER -->
             <header class="main-header">
                 <div class="brand">
                     <div class="brand-icon">❄</div>
@@ -1717,7 +1692,6 @@
 
             <div class="grid">
 
-                <!-- MONITORING SUHU -->
                 <section class="hero" id="overview" aria-live="polite">
                     <div class="reading">
                         <div class="temp">
@@ -1741,7 +1715,6 @@
                     <div class="sub" id="updated">Belum ada data</div>
                 </section>
 
-                <!-- KONTROL KIPAS -->
                 <section class="panel fans" id="controls">
                     <h2>Kipas dan kontrol</h2>
 
@@ -1811,7 +1784,6 @@
                     <p class="sub" id="ctlHint" style="margin:8px 0 0"></p>
                 </section>
 
-                <!-- GRAFIK SUHU -->
                 <section class="panel chartp" id="history">
                     <div class="row first" style="padding-bottom:6px">
                         <h2 style="margin:0">Riwayat suhu</h2>
@@ -1828,7 +1800,6 @@
                     </div>
                 </section>
 
-                <!-- TRANSAKSI DAN EVENT -->
                 <section class="panel side" id="shipment">
                     <h2>Transaksi pengiriman terakhir</h2>
 
@@ -1888,9 +1859,7 @@
         </div>
     </section>
 
-    <!-- =================================
-         HALAMAN RIWAYAT TRANSAKSI
-    ================================== -->
+    <!-- Riwayat Transaksi -->
     <section class="page dashboard-page" id="shipmentHistoryPage" hidden>
 
         <div class="wrap">
@@ -1948,7 +1917,7 @@
     </section>
 </div>
 
-<!-- DIALOG SCAN DAN FORM -->
+<!-- Dialog Scan & Form -->
 <dialog id="scanDlg" aria-labelledby="scanTitle">
     
 
@@ -2047,9 +2016,7 @@
 (() => {
     const $ = selector => document.querySelector(selector);
 
-    // ==========================================
-    // NAVIGASI SIDEBAR DAN HALAMAN
-    // ==========================================
+    // Navigasi halaman
 
     const pageButtons = document.querySelectorAll('[data-page]');
     const landingPage = $('#landingPage');
@@ -2075,7 +2042,7 @@
         document.body.classList.remove('sidebar-mobile-open');
 
         if (isMonitoring) {
-            // Chart perlu menghitung ulang ukuran setelah halaman ditampilkan.
+            // Hitung ulang ukuran chart setelah halaman tampil.
             requestAnimationFrame(() => {
                 if (chart) {
                     chart.resize();
@@ -2128,9 +2095,7 @@
         }
     });
 
-    // ==========================================
-    // URL API
-    // ==========================================
+    // Konfigurasi API
 
     const U = {
         latest: @json(route('dashboard.latest')),
@@ -2153,7 +2118,7 @@
         critical: 'Kritis'
     };
 
-    // Batas setpoint harus sama dengan SP_MIN / SP_MAX di kode Arduino.
+    // Sesuai SP_MIN / SP_MAX di firmware ESP32.
     const SP_MIN = 17;
     const SP_MAX = 20;
 
@@ -2265,9 +2230,7 @@
         }, 3000);
     }
 
-    // ==========================================
-    // GRAFIK SUHU
-    // ==========================================
+    // Grafik suhu
 
     const chart = new Chart($('#chart'), {
         type: 'line',
@@ -2329,9 +2292,7 @@
         }
     });
 
-    // ==========================================
-    // MONITORING SUHU DAN KIPAS
-    // ==========================================
+    // Monitoring suhu & kipas
 
     let loadingLatest = false;
     let loadingHistory = false;
@@ -2373,7 +2334,6 @@
         const fan1 = data.fan1 || {};
         const fan2 = data.fan2 || {};
 
-        // Pendingin (kipas A dan B): ON / OFF sesuai laporan ESP32.
         const cooler = String(data.cooler || '').toUpperCase();
 
         document.querySelectorAll('#coolerSeg button').forEach(button => {
@@ -2393,8 +2353,7 @@
                     ? 'Dimatikan, kedua kipas mati'
                     : '-';
 
-        // Buzzer alarm: tombol bisukan hanya aktif saat kondisi kritis atau sensor error
-        // (ESP32 otomatis mengaktifkan suara lagi setelah kondisi itu selesai).
+        // Tombol bisukan aktif hanya saat kritis atau sensor error.
         const alarm = !!data.alarm;
         const muted = !!data.muted;
 
@@ -2411,7 +2370,6 @@
         $('#muteBtn').textContent = muted ? 'Aktifkan suara' : 'Bisukan';
         $('#muteBtn').disabled = !online || controlBusy || (!alarm && !muted);
 
-        // Setpoint suhu.
         const sp = Number(data.setpoint);
         const hasSp = data.setpoint != null && Number.isFinite(sp);
 
@@ -2424,7 +2382,7 @@
 
         const spInput = $('#setpointInput');
 
-        // Jangan menimpa angka yang sedang diketik pengguna.
+        // Jangan timpa input saat pengguna mengetik.
         if (hasSp && document.activeElement !== spInput) {
             spInput.value = sp.toFixed(1);
         }
@@ -2433,7 +2391,7 @@
         $('#setpointBtn').disabled = !online || sendingSetpoint;
         $('#resetBtn').disabled = !online || sendingSetpoint || controlBusy;
 
-        // Kipas 1, penjaga suhu: persen sama persis dengan Arduino (fan_stab).
+        // Kipas 1 = fan_stab dari ESP32 (0-100%).
         const pct = Math.min(100, Math.max(0, Math.round(Number(fan1.percent))));
         const pctOk = online && Number.isFinite(pct);
 
@@ -2445,7 +2403,7 @@
             ? 'Tidak ada data'
             : (pct > 0 ? 'Menyala' : 'Mati');
 
-        // Kipas 2, pendingin es: hanya indikator ON/OFF.
+        // Kipas 2 = pendingin es (ON/OFF).
         const fan2On = online && fan2.state === 'on';
 
         $('#fan2st').textContent = !online
@@ -2465,7 +2423,7 @@
             : 'Kecepatan dan status kipas hanya dipantau di sini, ESP32 mengaturnya otomatis. Yang bisa diubah: pendingin ON/OFF dan setpoint.';
     }
 
-    // Bar suhu: zona warna dan penanda mengikuti nilai dari ESP32.
+    // Bar suhu mengikuti batas zona dari ESP32.
     function renderGauge(data, temperature) {
         const safeMin = Number(data.safe_min);
         const safeMax = Number(data.safe_max);
@@ -2478,7 +2436,7 @@
         const max = zonesOk ? safeMax : 20;
         const warn = zonesOk ? warnMax : 23;
 
-        // Skala bar: 3 °C di bawah batas bawah sampai 4 °C di atas batas kritis.
+        // Skala bar: -3°C di bawah batas bawah hingga +4°C di atas batas kritis.
         const lo = min - 3;
         const hi = warn + 4;
         const pos = value =>
@@ -2624,7 +2582,7 @@
             toast(error.message, true);
         }
 
-        // ESP32 membalas telemetri baru segera setelah menerima perintah.
+        // Beri jeda singkat agar ESP32 membalas telemetri terbaru.
         await new Promise(resolve => setTimeout(resolve, 600));
 
         controlBusy = false;
@@ -2666,7 +2624,7 @@
             sendingSetpoint = false;
         }
 
-        // ESP32 membalas telemetri baru segera setelah menerima perintah.
+        // Beri jeda singkat agar ESP32 membalas telemetri terbaru.
         await new Promise(resolve => setTimeout(resolve, 600));
         await loadLatest();
     }
@@ -2700,9 +2658,7 @@
         }
     });
 
-    // ==========================================
-    // TRANSAKSI PENGIRIMAN
-    // ==========================================
+    // Transaksi pengiriman
 
     function renderShipment(shipment) {
         currentShipment = shipment || null;
@@ -2762,9 +2718,7 @@
         }
     }
 
-    // ==========================================
-    // RIWAYAT TRANSAKSI PENGIRIMAN
-    // ==========================================
+    // Riwayat transaksi pengiriman
 
     function escapeHistoryHtml(value) {
         return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -2857,9 +2811,7 @@
         loadShipmentHistory
     );
 
-    // ==========================================
-    // SCANNER BARCODE
-    // ==========================================
+    // Scanner barcode
 
     const dialog = $('#scanDlg');
 
@@ -2933,9 +2885,7 @@
                     aspectRatio: 1.7777778
                 },
                 handleCode,
-                () => {
-                    // Tidak menampilkan error setiap frame.
-                }
+                () => {}
             );
 
             $('#camMsg').textContent =
@@ -2985,7 +2935,6 @@
         $('#formItem').value = '';
         $('#formWeight').value = '';
 
-        // Saat membuat transaksi, barang dan berat hanya dibaca dari database.
         $('#formItem').readOnly = true;
         $('#formWeight').readOnly = true;
 
@@ -2997,7 +2946,7 @@
             dialog.showModal();
         }
 
-        // Tunggu dialog tampil sebelum library memasang elemen video.
+        // Tunggu dialog tampil sebelum memasang elemen video.
         requestAnimationFrame(() => {
             startScanner();
         });
@@ -3043,7 +2992,6 @@
         manualButton.disabled = true;
         $('#camMsg').textContent = 'Memeriksa UID Box...';
 
-        // Reset hasil pemeriksaan sebelumnya.
         validatedBoxUid = '';
         boxAlreadyUsed = false;
 
@@ -3072,8 +3020,7 @@
                 throw new Error('Berat barang belum terdaftar dengan benar.');
             }
 
-            // Box used tetap menampilkan detail, tetapi tidak bisa dipakai
-            // untuk membuat transaksi baru.
+            // Box used tetap menampilkan detail, namun tidak bisa dibuat transaksi baru.
             boxAlreadyUsed = result.status !== 'available';
             validatedBoxUid = result.uid || uid;
 
@@ -3083,7 +3030,6 @@
             $('#formItem').value = itemName;
             $('#formWeight').value = weightKg;
 
-            // Data barang berasal dari database.
             $('#formItem').readOnly = true;
             $('#formWeight').readOnly = true;
 
@@ -3132,14 +3078,12 @@
         }
     }
 
-    // ==========================================
-    // SIMPAN TRANSAKSI BARU / EDIT
-    // ==========================================
+    // Simpan & edit transaksi
 
     async function saveShipment() {
         const driver = $('#formDriver').value.trim();
 
-        // Pengaman frontend; backend tetap wajib memeriksa status box.
+        // Pengaman frontend; validasi utama tetap di backend.
         if (shipmentMode === 'create' && boxAlreadyUsed) {
             $('#formMsg').textContent =
                 'Barang ini sudah di-scan. Transaksi baru tidak dapat dibuat.';
@@ -3158,13 +3102,11 @@
             return;
         }
 
-        // Data barang hanya perlu divalidasi saat mengedit transaksi lama.
         let payload = {
             driver_distributor_name: driver
         };
 
         if (shipmentMode === 'create') {
-            // Backend mengambil nama barang dan berat dari tabel boxes.
             payload.box_uid = validatedBoxUid;
         } else {
             const item = $('#formItem').value.trim();
@@ -3245,10 +3187,6 @@
         }
     }
 
-    // ==========================================
-    // EDIT TRANSAKSI
-    // ==========================================
-
     async function openEditShipment() {
         if (!currentShipment) {
             toast('Belum ada transaksi untuk diedit.', true);
@@ -3283,7 +3221,7 @@
         $('#formWeight').value =
             currentShipment.weight_kg || '';
 
-        // Mode edit mengizinkan perubahan snapshot barang sesuai aturan edit satu kali.
+        // Mode edit mengizinkan perubahan barang sesuai aturan edit satu kali.
         $('#formItem').readOnly = false;
         $('#formWeight').readOnly = false;
 
@@ -3297,9 +3235,7 @@
         $('#formDriver').focus();
     }
 
-    // ==========================================
-    // EVENT TOMBOL
-    // ==========================================
+    // Event listener & inisialisasi
 
     $('#openScan').addEventListener('click', openScan);
 
@@ -3377,10 +3313,6 @@
         scanning = false;
     });
 
-    // ==========================================
-    // INISIALISASI DASHBOARD
-    // ==========================================
-
     $('#setpointForm').addEventListener('submit', saveSetpoint);
 
     $('#muteBtn').addEventListener('click', () => {
@@ -3402,10 +3334,10 @@
     loadEvents();
     loadLatestShipment();
 
-    // ESP32 mengirim telemetri tiap 1 detik, jadi dashboard ikut menyegarkan tiap 1 detik.
+    // Interval refresh mengikuti laju telemetri ESP32.
     setInterval(loadLatest, 1000);
     setInterval(loadEvents, 10000);
-    setInterval(loadHistory, 2000);   // grafik ikut real-time (sensor membaca tiap 2 detik)
+    setInterval(loadHistory, 2000);
     setInterval(loadLatestShipment, 10000);
 
 })();

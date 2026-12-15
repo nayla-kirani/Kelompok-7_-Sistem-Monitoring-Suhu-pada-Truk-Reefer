@@ -19,7 +19,6 @@ func (h *Hub) connectMQTT() {
 		SetConnectRetryInterval(5 * time.Second).
 		SetKeepAlive(30 * time.Second)
 
-	// Subscribe ulang setiap kali MQTT berhasil terhubung.
 	opts.SetOnConnectHandler(func(c mqtt.Client) {
 		log.Println("MQTT terhubung ke", h.cfg.MQTTBroker)
 
@@ -51,7 +50,6 @@ func (h *Hub) connectMQTT() {
 func (h *Hub) dispatch(kind string, m mqtt.Message) {
 	switch kind {
 	case "telemetry":
-		// Semua data berasal dari satu perangkat ESP32.
 		h.onTelemetry(h.cfg.DeviceID, m.Payload())
 
 	case "status":
@@ -67,7 +65,7 @@ func (h *Hub) publishCmd(deviceID string, payload []byte) error {
 		return fmt.Errorf("broker MQTT belum terhubung")
 	}
 
-	// ESP32 menerima perintah berupa teks biasa, bukan JSON.
+	// ESP32 menerima perintah teks biasa, bukan JSON.
 	token := h.mq.Publish(
 		h.cfg.MQTTCommandTopic,
 		1,

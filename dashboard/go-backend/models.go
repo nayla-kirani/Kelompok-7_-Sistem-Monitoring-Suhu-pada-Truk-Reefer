@@ -2,7 +2,6 @@ package main
 
 import "time"
 
-// DeviceState menyimpan kondisi terakhir tiap perangkat.
 type DeviceState struct {
 	DeviceID    string `gorm:"primaryKey;size:64"`
 	BoxID       string `gorm:"size:64"`
@@ -11,17 +10,14 @@ type DeviceState struct {
 	Status      string `gorm:"size:16"`
 	Mode        string `gorm:"size:16"`
 
-	// Status sistem pendingin dari ESP32 ("ON"/"OFF") dan setpoint suhu (°C).
 	Cooler   string   `gorm:"size:8"`
 
-	// Kondisi alarm dari ESP32: sensor error, alarm aktif, dan buzzer dibisukan.
 	SensorError bool `gorm:"not null;default:false"`
 	Alarm       bool `gorm:"not null;default:false"`
 	Muted       bool `gorm:"not null;default:false"`
 
 	Setpoint *float64
 
-	// Ambang batas suhu monitoring.
 	SafeMin float64 `gorm:"not null;default:17" json:"safe_min"`
 	SafeMax float64 `gorm:"not null;default:19.5" json:"safe_max"`
 	WarnMax float64 `gorm:"not null;default:20" json:"warn_max"`
@@ -41,7 +37,6 @@ type DeviceState struct {
 	UpdatedAt time.Time
 }
 
-// Reading adalah riwayat suhu untuk grafik.
 type Reading struct {
 	ID          uint   `gorm:"primaryKey"`
 	DeviceID    string `gorm:"size:64;index:idx_dev_time,priority:1"`
@@ -50,7 +45,6 @@ type Reading struct {
 	CreatedAt   time.Time `gorm:"index:idx_dev_time,priority:2"`
 }
 
-// Event mencatat perubahan kondisi perangkat.
 type Event struct {
 	ID        uint      `gorm:"primaryKey"`
 	DeviceID  string    `gorm:"size:64;index:idx_event_dev_time,priority:1"`
@@ -59,7 +53,6 @@ type Event struct {
 	CreatedAt time.Time `gorm:"index:idx_event_dev_time,priority:2"`
 }
 
-// Item memetakan UID/barcode barang ke nama barang.
 type Item struct {
 	UID  string `gorm:"primaryKey;size:64" json:"uid"`
 	Name string `gorm:"size:128" json:"name"`
@@ -74,7 +67,6 @@ type Box struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// Shipment menyimpan data transaksi pengiriman.
 type Shipment struct {
 	TransactionID string `gorm:"primaryKey;size:64" json:"transaction_id"`
 	BoxUID        string `gorm:"uniqueIndex;size:64;not null" json:"box_uid"`

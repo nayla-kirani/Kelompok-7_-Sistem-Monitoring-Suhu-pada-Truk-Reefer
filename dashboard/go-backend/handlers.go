@@ -19,26 +19,21 @@ func (h *Hub) routes(app *fiber.App) {
 
 	api := app.Group("/api", h.auth)
 
-	// Monitoring perangkat.
 	api.Get("/devices/:id/latest", h.latest)
 	api.Get("/devices/:id/history", h.history)
 	api.Get("/devices/:id/events", h.events)
 
-	// Kontrol perangkat.
 	api.Post("/devices/:id/control", h.control)
 	api.Post("/devices/:id/scan", h.scan)
 
-	// Pengelolaan barang.
 	api.Get("/items", h.listItems)
 	api.Post("/items", h.saveItem)
 
-	// Pengelolaan box.
 	api.Get("/boxes", h.listBoxes)
 	api.Post("/boxes/bulk", h.createBoxesBulk)
 	api.Put("/boxes/:uid", h.updateBox)
 	api.Get("/boxes/:uid/validate", h.validateBox)
 
-	// Riwayat transaksi pengiriman.
 	api.Get("/shipments", h.listShipments)
 	api.Get("/shipments/latest", h.getLatestShipment)
 	api.Post("/shipments", h.createShipment)
@@ -59,10 +54,6 @@ func (h *Hub) auth(c fiber.Ctx) error {
 func fail(c fiber.Ctx, code int, msg string) error {
 	return c.Status(code).JSON(fiber.Map{"message": msg})
 }
-
-// ============================================================
-// MONITORING PERANGKAT
-// ============================================================
 
 type FanOut struct {
 	State   string `json:"state"`
@@ -148,10 +139,6 @@ func (h *Hub) latest(c fiber.Ctx) error {
 	})
 }
 
-// ============================================================
-// RIWAYAT SUHU DAN INTERVAL GRAFIK
-// ============================================================
-
 type Point struct {
 	T    time.Time `json:"t"`
 	Temp float64   `json:"temp"`
@@ -160,8 +147,7 @@ type Point struct {
 func (h *Hub) history(c fiber.Ctx) error {
 	id := c.Params("id")
 
-	// Grafik real-time: jendela waktu dalam menit. Data dirata-rata per beberapa detik
-	// supaya grafik tetap halus (sensor DHT22 membaca tiap 2 detik).
+	// Rata-rata per bucket detik agar grafik lebih halus.
 	var duration time.Duration
 	var bucket int64
 
@@ -227,10 +213,6 @@ func (h *Hub) history(c fiber.Ctx) error {
 	return c.JSON(out)
 }
 
-// ============================================================
-// EVENT
-// ============================================================
-
 type EventOut struct {
 	Time    time.Time `json:"time"`
 	Type    string    `json:"type"`
@@ -266,19 +248,12 @@ func (h *Hub) events(c fiber.Ctx) error {
 	return c.JSON(out)
 }
 
-// ============================================================
-// KONTROL PERANGKAT
-// ============================================================
-
 type ControlReq struct {
-	// Perintah teks untuk ESP32: COOLER_ON, COOLER_OFF, TEMP_RESET, dan lainnya.
-	Command *string `json:"command,omitempty"`
-
-	// Setpoint suhu dalam °C, dikirim ke ESP32 sebagai TEMP_SET:<nilai>.
+	Command  *string  `json:"command,omitempty"`
 	Setpoint *float64 `json:"setpoint,omitempty"`
 }
 
-// Rentang setpoint harus sama dengan SP_MIN dan SP_MAX di firmware ESP32.
+// Sesuai SP_MIN dan SP_MAX di firmware ESP32.
 const (
 	setpointMin = 17.0
 	setpointMax = 20.0
@@ -294,7 +269,6 @@ func in(v string, allowed ...string) bool {
 	return false
 }
 
-// Keterangan yang dicatat di event untuk tiap perintah dari dashboard.
 var commandLabel = map[string]string{
 	"COOLER_ON":  "pendingin (kipas A dan B) dinyalakan",
 	"COOLER_OFF": "pendingin (kipas A dan B) dimatikan",
@@ -383,10 +357,6 @@ func (h *Hub) control(c fiber.Ctx) error {
 	})
 }
 
-// ============================================================
-// SCAN ITEM DARI ESP32
-// ============================================================
-
 type ScanReq struct {
 	ItemUID string `json:"item_uid"`
 	BoxID   string `json:"box_id"`
@@ -424,10 +394,6 @@ func (h *Hub) scan(c fiber.Ctx) error {
 	)
 }
 
-// ============================================================
-// PENGELOLAAN ITEM
-// ============================================================
-
 func (h *Hub) listItems(c fiber.Ctx) error {
 	items := []Item{}
 
@@ -460,10 +426,6 @@ func (h *Hub) saveItem(c fiber.Ctx) error {
 
 	return c.Status(fiber.StatusCreated).JSON(it)
 }
-
-// ============================================================
-// PENGELOLAAN BOX
-// ============================================================
 
 type CreateBoxesBulkReq struct {
 	Boxes []BoxInput `json:"boxes"`
